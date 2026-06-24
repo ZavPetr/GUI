@@ -1,15 +1,41 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BackLink from "@/components/BackLink";
 import Card from "@/components/Card";
 import Button from "@/components/Button";
 
 export default function Homeworks() {
-  const [tasks, setTasks] = useState(["Koupit kafe", "Udělat zápočet"]);
+  const [isMounted, setIsMounted] = useState(false);
+
+  const [tasks, setTasks] = useState(() => {
+    if (typeof window !== "undefined") {
+      const savedTasks = localStorage.getItem("student-tasks");
+      if (savedTasks) {
+        return JSON.parse(savedTasks);
+      }
+    }
+    return ["Koupit kafe", "Udělat zápočet"];
+  });
+
   const [text, setText] = useState("");
 
+  useEffect(() => {
+    if (isMounted) {
+      localStorage.setItem("student-tasks", JSON.stringify(tasks));
+    }
+  }, [tasks, isMounted]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!isMounted) return null;
+
   const delTask = (indexToDel: number) => {
-    const newArray = tasks.filter((_, i) => i !== indexToDel);
+    const newArray = tasks.filter((_: string, i: number) => i !== indexToDel);
     setTasks(newArray);
   };
 
@@ -51,7 +77,7 @@ export default function Homeworks() {
       )}
 
       <ul className="space-y-3">
-        {tasks.map((u, i) => (
+        {tasks.map((u: string, i: number) => (
           <li key={i}>
             <Card className="flex justify-between items-center py-4">
               <span className="text-lg font-medium">{u}</span>
